@@ -1,0 +1,1403 @@
+{
+  "name": "Test Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "listId": "69157841f87e018af237fcca",
+        "name": "={{ $json.xulase }}",
+        "description": "=**Müştəri:** {{ $('Webhook').first().json.body.data.meta.notifyName }}\n{{ $('Webhook').first().json.body.data.fromNumber }}\n---\n**Kateqoriya:** {{ $json.kateqoriya }}\n**Təcililik:** {{ $json.tecelilik }}\n---\n**Müştərinin Tam Mesajı:**\n{{ $('Webhook').first().json.body.data.body }}\n",
+        "additionalFields": {
+          "idLabels": ""
+        }
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        368
+      ],
+      "id": "77133d9c-aa99-4cfd-9168-10bbcb125dce",
+      "name": "Create a card",
+      "credentials": {
+        "trelloApi": {
+          "id": "qMbHEYrczEyw33mV",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sən mühasibatlıq şirkəti üçün sorğuları analiz edən bir assistantsan. Məqsədin mesajı oxuyub onu strukturlaşdırmaqdır.\n\nAşağıdakı müştəri mesajını oxu və bu 4 şeyi müəyyən et:\n1.  **kateqoriya:** Mesajın məzmununa görə bu kateqoriyalardan birini seç: \"Vergi və Hesabatlar\", \"Əmək Haqqı və Kadr\", \"Audit və Məsləhət\", \"Kadr Məsələləri\", \"Inbox\" hec birinə uyğun gəlmədikdə inbox ver kategoriyani.\n2.  **təcililik:** Mesajdakı \"təcili\", \"tez\", \"bu gün\" kimi sözlərə əsasən bu dərəcələrdən birini seç: \"Aşağı\", \"Orta\", \"Yüksək\". Əgər təcililik bildirilmir və ya mesaj \"Salamlaşma\"dırsa, \"Aşağı\" təyin et.\n3.  **xulase:** Mesajın əsas məğzini 5-10 sözlə bir cümləlik task başlığı kimi yaz. Əgər mesaj \"Salamlaşma\"dırsa, xülasəni \"Müştəri salamlayır\" kimi yaz.\n4.  **real_sorgu:** Əgər mesaj real bir iş sorğusudursa `true`, yox əgər sadəcə salamlaşmadırsa `false` yaz.\n\nCavabı yalnız və yalnız aşağıdakı JSON formatında qaytar, başqa heç bir mətn və ya izahat əlavə etmə:\n{\n\"kateqoriya\": \"tapdığın_kateqoriya\",\n\"tecelilik\": \"tapdığın_dərəcə\",\n\"xulase\": \"yazdığın_xülasə\",\n\"real_sorgu\": tapdığın_dəyər\n}\n\n**Müştəri mesajı:** \"{{ $json.body.data.body }}\"",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        352,
+        752
+      ],
+      "id": "a63bcf3e-c56e-4b44-9c2d-563455c86ae1",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        432,
+        896
+      ],
+      "id": "ffb5e13e-0803-43dc-a2d5-af9c3831e71c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "XbsDaqXvj97tTDh1",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// AI-dən gələn mətn formatındakı cavabı götürürük\nconst rawText = $json.text;\n\n// Mətnin əvvəlindəki və sonundakı lazımsız hissələri (```json və ```) təmizləyirik\nconst cleanJsonString = rawText.replace(/```json\\n|\\n```/g, '');\n\n// Təmizlənmiş mətni həqiqi JSON datasına çeviririk\nconst parsedJson = JSON.parse(cleanJsonString);\n\n// Təmizlənmiş və hazır datanı növbəti noda (IF noduna) ötürürük\nreturn parsedJson;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        752
+      ],
+      "id": "5dc7a257-d6ec-4f43-8a31-a64fa8839a9c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "listId": "691578486abcf2f223575cbd",
+        "name": "={{ $json.xulase }}",
+        "description": "=**Müştəri:** {{ $('Webhook').first().json.body.data.meta.notifyName }}\n{{ $('Webhook').first().json.body.data.fromNumber }}\n---\n**Kateqoriya:** {{ $json.kateqoriya }}\n**Təcililik:** {{ $json.tecelilik }}\n---\n**Müştərinin Tam Mesajı:**\n{{ $('Webhook').first().json.body.data.body }}\n",
+        "additionalFields": {
+          "idLabels": ""
+        }
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        560
+      ],
+      "id": "ee136ca3-1936-40c5-bbd5-855177e770f8",
+      "name": "Create a card1",
+      "credentials": {
+        "trelloApi": {
+          "id": "qMbHEYrczEyw33mV",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "listId": "6915784d586b82820edab01f",
+        "name": "={{ $json.xulase }}",
+        "description": "=**Müştəri:** {{ $('Webhook').first().json.body.data.meta.notifyName }}\n{{ $('Webhook').first().json.body.data.fromNumber }}\n---\n**Kateqoriya:** {{ $json.kateqoriya }}\n**Təcililik:** {{ $json.tecelilik }}\n---\n**Müştərinin Tam Mesajı:**\n{{ $('Webhook').first().json.body.data.body }}\n",
+        "additionalFields": {
+          "idLabels": ""
+        }
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        752
+      ],
+      "id": "45e7a967-f7ec-43d0-85c3-93497befcdc7",
+      "name": "Create a card2",
+      "credentials": {
+        "trelloApi": {
+          "id": "qMbHEYrczEyw33mV",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "listId": "6915785307795b35193f0f40",
+        "name": "={{ $json.xulase }}",
+        "description": "=**Müştəri:** {{ $('Webhook').first().json.body.data.meta.notifyName }}\n{{ $('Webhook').first().json.body.data.fromNumber }}\n---\n**Kateqoriya:** {{ $json.kateqoriya }}\n**Təcililik:** {{ $json.tecelilik }}\n---\n**Müştərinin Tam Mesajı:**\n{{ $('Webhook').first().json.body.data.body }}\n",
+        "additionalFields": {
+          "idLabels": ""
+        }
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        944
+      ],
+      "id": "7ab66e88-593f-4a76-9487-eb633abe25a6",
+      "name": "Create a card3",
+      "credentials": {
+        "trelloApi": {
+          "id": "qMbHEYrczEyw33mV",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "listId": "691578599a75bab5e469771d",
+        "name": "={{ $json.xulase }}",
+        "description": "=**Müştəri:** {{ $('Webhook').first().json.body.data.meta.notifyName }}\n{{ $('Webhook').first().json.body.data.fromNumber }}\n---\n**Kateqoriya:** {{ $json.kateqoriya }}\n**Təcililik:** {{ $json.tecelilik }}\n---\n**Müştərinin Tam Mesajı:**\n{{ $('Webhook').first().json.body.data.body }}\n",
+        "additionalFields": {
+          "idLabels": ""
+        }
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        1136
+      ],
+      "id": "5077247c-e09d-4aac-9b21-ae8d9ca4e52a",
+      "name": "Create a card4",
+      "credentials": {
+        "trelloApi": {
+          "id": "qMbHEYrczEyw33mV",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.kateqoriya }}",
+                    "rightValue": "Audit və Məsləhət",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "4b3e1b3c-82a5-42c9-b8eb-1f5cecb17070"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audit və Məsləhət"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8cedefe7-cbd4-47d9-8817-46e280d95474",
+                    "leftValue": "={{ $json.kateqoriya }}",
+                    "rightValue": "Vergi və Hesabatlar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Vergi və Hesabatlar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1e04f99-685a-4bf1-ae19-cf3546226171",
+                    "leftValue": "={{ $json.kateqoriya }}",
+                    "rightValue": "Əmək Haqqı və Kadr",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Əmək Haqqı və Kadr"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0693a2df-7b49-42e2-882d-5849a184dfaa",
+                    "leftValue": "={{ $json.kateqoriya }}",
+                    "rightValue": "Kadr Məsələləri",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Kadr Məsələləri"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "696b29a8-844e-4b40-ae06-64d3c294ed94",
+                    "leftValue": "={{ $json.kateqoriya }}",
+                    "rightValue": "Inbox",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Inbox"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        896,
+        704
+      ],
+      "id": "46304600-356c-494f-aeca-8d83edea2e6e",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1LGZ24kucWjdg_snVYimqJbxRKWCrZpaCAvnQrrSqL7A",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LGZ24kucWjdg_snVYimqJbxRKWCrZpaCAvnQrrSqL7A/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $json.dateLastActivity }}\n",
+            "customer": "={{ $json.desc.match(/\\*\\*Müştəri:\\*\\* (.*)\\n/)[1] }}",
+            "appeal": "={{ $json.desc.match(/\\*\\*Müştərinin Tam Mesajı:\\*\\*\\n([\\s\\S]*)/)[1].trim() }}\n",
+            "category": "={{ $json.desc.match(/\\*\\*Kateqoriya:\\*\\* (.*)\\n/)[1] }}\n",
+            "trelloCardId": "={{ $json.id }}\n",
+            "trelloShortId": "={{ $json.idShort }}\n"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer",
+              "displayName": "customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "appeal",
+              "displayName": "appeal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "trelloCardId",
+              "displayName": "trelloCardId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "trelloShortId",
+              "displayName": "trelloShortId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1408,
+        752
+      ],
+      "id": "2a0c70c7-cad9-4b50-9cca-3a524c45d99f",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rnszALp2OhBFQoBA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the message text from the incoming webhook\nconst previousNodeData = $('Identify sender type1').first().json;\nconst text = previousNodeData.body.data.body;\n// Extract the #number\nconst match = text.match(/#(\\d+)/);\n\n// Return full JSON with shortId added\nreturn [\n  {\n    json: {\n      ...$input.first().json, // keeps the full webhook data\n      shortId: match ? match[1] : null\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        192,
+        192
+      ],
+      "id": "6eb9ce0e-e444-44db-9d92-fdc9405d6131",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1LGZ24kucWjdg_snVYimqJbxRKWCrZpaCAvnQrrSqL7A",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LGZ24kucWjdg_snVYimqJbxRKWCrZpaCAvnQrrSqL7A/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "trelloShortId",
+              "lookupValue": "={{ $json.shortId}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        192
+      ],
+      "id": "e6d94af4-0bf2-4f7d-8ff1-9fdaa99e5be5",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rnszALp2OhBFQoBA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "id": {
+          "__rl": true,
+          "value": "={{ $json.trelloCardId }}",
+          "mode": "id"
+        },
+        "updateFields": {
+          "idList": "6915785beae52cf48028df14"
+        }
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        896,
+        192
+      ],
+      "id": "ec5f77af-c661-4286-b565-2b862cedc166",
+      "name": "Update a card",
+      "credentials": {
+        "trelloApi": {
+          "id": "qMbHEYrczEyw33mV",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.wassenger.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Token",
+              "value": "dc372a7923d97260217a1a12ae4c8a36f897d893418f2a5669b368e66348bcc63a91d9c4548ca389"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "group",
+              "value": "6907f363ef7c2e40e03eab2e"
+            },
+            {
+              "name": "message",
+              "value": "=✅ Sorğu qəbul olundu və Trello-da tapşırıq yaradıldı.  Tapşırıq Nömrəsi: #{{ $json['Trello Qısa ID'] }}\nMüraciət mətni: {{ $json['Müraciət Mətni'] }}\nİstifadəci username-i:{{ $json['Telegram Username'] }} "
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1648,
+        752
+      ],
+      "id": "d1088646-cc6b-4151-bc0b-e98d66536498",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.wassenger.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Token",
+              "value": "dc372a7923d97260217a1a12ae4c8a36f897d893418f2a5669b368e66348bcc63a91d9c4548ca389"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "phone",
+              "value": "+994706848773"
+            },
+            {
+              "name": "message",
+              "value": "=*İş tamamlandı: #{{ $('Get row(s) in sheet').item.json['trelloShortId'] }}* ✅ \n**Müştəri:** {{ $('Webhook').item.json.body.data.meta.notifyName }}\n**Sorğu:** \"{{ $('Get row(s) in sheet').item.json['appeal'] }}\""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        192
+      ],
+      "id": "130886f9-73f0-4f6a-a354-d4e1da2f9ae6",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "9e8df3c6-529e-4581-9884-3077a23939b4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1056,
+        576
+      ],
+      "id": "e89d3ef5-a5d1-4e29-be71-e7ffd00de3f8",
+      "name": "Webhook",
+      "webhookId": "9e8df3c6-529e-4581-9884-3077a23939b4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "204646e0-c981-4dea-acd9-e1a147a1a685",
+              "leftValue": "={{ $json.body.data.chat.contact.groupId }}",
+              "rightValue": "120363421558479381",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -896,
+        576
+      ],
+      "id": "cdeb9400-75e6-4da1-ac34-815a923c0cb0",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Function to remove the leading \"+\" sign if it exists\nconst normalizeNumber = (number) => {\n    // Ensures only a leading '+' is removed\n    return number.startsWith('+') ? number.substring(1) : number;\n};\n\n// 1. Get the raw number and immediately clean it\nconst rawSenderNumber = $json.body.data.fromNumber;\nconst senderNumberClean = normalizeNumber(rawSenderNumber);\n\n// 2. IMPORTANT: Modify the original field in the current item's JSON payload\n// This is how you change the value \"in place\" for subsequent nodes\n$json.body.data.fromNumber = senderNumberClean;\n\n// The senderNumber variable for role checking now uses the clean value from the JSON\nconst senderNumber = $json.body.data.fromNumber; \n\n// Define known employees and employers. (Numbers must be stored WITHOUT the leading \"+\")\nconst employees = [\n    \"994102529257\",\n    \"994102280473\",\n    \"994102280485\",\n    \"994706848773\"\n];\nconst employers = [\n    \"994502548687\",\n    \"994706848773\"\n];\n\n// Determine role based on the now-cleaned number\nlet role = \"customer\";\nif (employees.includes(senderNumber)) {\n    role = \"employee\";\n} else if (employers.includes(senderNumber)) {\n    role = \"employer\";\n}\n\n// Pass it forward, keeping the original structure but with the modified number\nreturn {\n    json: {\n        ...$json,\n        senderRole: role\n    }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        560
+      ],
+      "id": "11ba61f2-b257-4238-bd0c-d28b6958a3c5",
+      "name": "Identify sender type1"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Retrieve the data from \"Code in JavaScript1\" using the $('Node Name') syntax\n// Since it's a single item, we use .item\nconst previousNodeData = $('Code in JavaScript1').first().json;\n// Extract the necessary fields from the previous node's output\nconst fromNumber = previousNodeData.customer;\nconst body =\npreviousNodeData.message;\n\n// Return a single object (the expected output format for \"Run once for each item\" mode)\nreturn {\n  json: {\n    ...$json, // Keeps the Google Sheets data (row_number, trelloCardId, trelloShortId, etc.)\n    fromNumber: fromNumber,  // The sender's name\n    body: body\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        192
+      ],
+      "id": "e020866f-b501-4c90-a583-cd679a5e8a28",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1LGZ24kucWjdg_snVYimqJbxRKWCrZpaCAvnQrrSqL7A",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 622459343,
+          "mode": "list",
+          "cachedResultName": "messages_log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LGZ24kucWjdg_snVYimqJbxRKWCrZpaCAvnQrrSqL7A/edit#gid=622459343"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ new Date().toISOString() }}",
+            "customer": "={{ $json.body.data.fromNumber }}",
+            "message": "={{ $json.body.data.body }}",
+            "senderRole": "={{ $json.senderRole }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer",
+              "displayName": "customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "senderRole",
+              "displayName": "senderRole",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -512,
+        560
+      ],
+      "id": "c065af1e-5e19-43dc-ad0c-112b54b784a9",
+      "name": "Append message log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rnszALp2OhBFQoBA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "afc22b9e-426d-4a6b-81cb-5ea5ad025d13",
+              "leftValue": "={{ $json.senderRole }}",
+              "rightValue": "customer",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -336,
+        560
+      ],
+      "id": "38fdf201-406b-403c-9b17-df644087a476",
+      "name": "Is sender customer?"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1LGZ24kucWjdg_snVYimqJbxRKWCrZpaCAvnQrrSqL7A",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 622459343,
+          "mode": "list",
+          "cachedResultName": "messages_log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LGZ24kucWjdg_snVYimqJbxRKWCrZpaCAvnQrrSqL7A/edit#gid=622459343"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "customer",
+              "lookupValue": "={{ $json.customer }}"
+            },
+            {
+              "lookupColumn": "senderRole",
+              "lookupValue": "={{ $json.senderRole }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -880,
+        752
+      ],
+      "id": "ccf9f589-781e-4fc1-8213-41b4b7263c87",
+      "name": "Get last messages by customer",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rnszALp2OhBFQoBA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ✅ This Function node builds a contextual prompt for the AI.\n// - It pulls the *current* message from the node named \"If3\"\n// - It pulls *previous messages* from the node named \"Get last messages by customer\"\n// - It filters and formats the previous 10 messages (within 2 days) into readable context text.\n\nconst current = $item(0).$node[\"If3\"].json;  // ✅ Get actual current message from \"If3\"\nconst searchNodeName = 'Get last messages by customer';  // Adjust if your DB/search node has a different name\n\n// Get all previous messages (search results)\nlet prevItems = [];\ntry {\n  prevItems = $items(searchNodeName) || [];\n} catch (err) {\n  prevItems = [];\n}\n\n// Normalize and clean previous messages\nconst rows = prevItems.map(it => ({\n  timestamp: it.json.timestamp || it.json.Timestamp || null,\n  message: it.json.message || it.json.appeal || '',\n})).filter(r => r.timestamp && r.message);\n\n// Filter messages within the last 4 days\nconst fourDaysAgo = Date.now() - 2 * 24 * 60 * 60 * 1000;\nconst recent = rows.filter(r => {\n  const t = Date.parse(r.timestamp);\n  return !isNaN(t) && t >= fourDaysAgo;\n});\n\n// Exclude the current message (avoid duplication)\nconst filtered = recent.filter(r =>\n  !(r.message === current.message && r.timestamp === current.timestamp)\n);\n\n// Sort descending (newest first)\nfiltered.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));\n\n// Take up to 20 most recent\nconst last20 = filtered.slice(0, 20);\n\n// Build the text context (oldest first for readability)\nconst previousText = last20\n  .map((r, idx) => `${idx + 1}. ${r.message}`)\n  .reverse()\n  .join('\\n');\n\nconst combinedContext =\n  `Keçmiş mesajlar (son 20, 2 gün ərzində):\\n${previousText || '(boş)'}\\n\\nYeni mesaj:\\n${current.message}`;\n\nreturn {\n  json: {\n    ...current,             // Preserve original message, timestamp, etc.\n    combinedContext,        // Formatted text for AI input\n    previousMessages: last20 // Structured previous messages\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        752
+      ],
+      "id": "d5d52e49-03c9-40cd-ac8c-f533621fdd03",
+      "name": "Filter & combine context"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sən \"dəyərli\" və \"dəyərsiz\" mesajları müəyyən edən çox sərt və sadə klassifikatorsan. \nSəndən yalnız son mesajın (yəni \"Yeni mesaj\") kontekstə əsasən əsl iş, tapşırıq və ya real sorğu olub-olmadığını müəyyənləşdirmək tələb olunur.\n\n### Qiymətləndirmə Qaydaları\n- Əgər \"Yeni mesaj\" konkret bir tapşırıq, istək, sual və ya işə başlama tələbi bildirirsə — **yalnız o halda** { \"meaningful\": true } yaz.\n- Əgər \"Yeni mesaj\" sadəcə təsdiq, tamamlanma bildirişi, salamlaşma, təşəkkür, \"done\", \"#done\", \"ok\", \"hə\", \"tamam\", \"yaxşı\", \"baş a düşdüm\" kimi ifadələrdirsə və ya ümumi, mənasız, təkrar cavabdırsa — **mütləq şəkildə** { \"meaningful\": false } yaz.\n- Əgər əmin deyilsənsə, **həmişə { \"meaningful\": false }** yaz.\n\n### Cavab Formatı\nCavabın **yalnız bir sətir** olmalıdır  \nvə **yalnız bu iki JSON obyektindən biri** ola bilər:\n- { \"meaningful\": true }\n- { \"meaningful\": false }\n\n**Qəti xəbərdarlıq:** \nHeç bir əlavə mətn, izah, boşluq, Markdown, yaxud əks-dırnaq işarəsi (\\\") istifadə etmə.\n\n### Kontekst\n{{$json.combinedContext}}\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -544,
+        752
+      ],
+      "id": "18786a79-a9bb-4f56-b1b6-412c6103dbe9",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        880
+      ],
+      "id": "190a8c76-e6d8-4721-8b7e-e8cd0c7262ac",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "XbsDaqXvj97tTDh1",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputItem = $input.first().json;\n\n// The text field contains the escaped JSON string\nconst jsonString = inputItem.text;\n\n// First, remove the code block wrapper if it exists (i.e., \"```json\\n\" and \"```\")\nconst cleanString = jsonString.replace(/^```json\\n/, '').replace(/```$/, '').trim();\n\nlet parsedObject;\ntry {\n    // 1. Try parsing the cleaned-up string (it might be valid JSON)\n    parsedObject = JSON.parse(cleanString);\n} catch (e) {\n    // 2. If parsing fails, log the error and check if it has the \"meaningful\" field\n    console.error(\"Failed to parse AI output. Returning default.\", e);\n\n    // Check if the output contains the \"meaningful\" field as a fallback\n    const fallback = cleanString.includes(\"true\");\n\n    return {\n        json: {\n            meaningful: fallback,\n            parsingError: true\n        }\n    };\n}\n\n// 3. Return the clean, fully parsed object\nreturn {\n    json: parsedObject\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        752
+      ],
+      "id": "f498ec0c-cf63-446a-910b-426ce830a956",
+      "name": "Fix LLM formatting problem"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "df50738c-0f67-445d-8836-6dfcefda8023",
+              "leftValue": "={{ $json.meaningful }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -64,
+        752
+      ],
+      "id": "b749333b-825a-42db-8539-9593226a5077",
+      "name": "meaningful?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2f38b7a-ff9b-4628-a49b-3ecf705475b1",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        192
+      ],
+      "id": "efd1dfa8-c552-4835-b8eb-466f1b67c574",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Get the output of the 'Identify sender type1' node\n// We use .first() here as a safer way to retrieve the item data \n// compared to the older .item syntax when dealing with single outputs.\nconst previousNodeData = $('Identify sender type1').first().json;\n\n// Get the current item's data (e.g., if this node is connected to a different path \n// like a database query, this keeps that context).\nconst currentItemData = $json;\n\n// Merge the data. We prioritize the detailed webhook data \n// (which includes headers, body, senderRole, etc.) from the previous node \n// and then layer on the current context data.\nreturn {\n  json: {\n    ...previousNodeData,\n    ...currentItemData\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        752
+      ],
+      "id": "915508d0-05cb-42fc-9600-73e95d5b4e07",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ee47dc06-39ea-4840-879c-6df34d1f795f",
+              "leftValue": "={{ $json.message }}",
+              "rightValue": "#done",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1072,
+        752
+      ],
+      "id": "9053b58e-b9c3-4321-8fb2-da2b9e7ac18c",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        0,
+        448
+      ],
+      "id": "fde89626-28f1-4604-ab09-a3c7ee245d13",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "XbsDaqXvj97tTDh1",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sən bir mətn anlayışı üzrə köməkçisən. Aşağıdakı mesajı oxuyaraq müəyyən et:\nBu mesaj göndərənin tapşırığı tam olaraq bitirdiyini, yəni artıq görüləsi iş qalmadığını bildirirmi?\n\nDiqqət et:\n- Mesajın dili Azərbaycan, ingilis və ya qarışıq ola bilər.\n- Bəzi sözlər (“done”, “ok”, “göndərdim”, “oldu”, “hazırdır”, “bitdi”, “tamamdır”, “göndərmişəm”) təkbaşına hər zaman tapşırığın bitməsini göstərmir. Kontekstdən anlayış çıxart.\n- Məqsəd: göndərənin bu mesajda tapşırığın artıq tam yerinə yetirildiyini bildirməsini aşkar etməkdir, sadəcə bir hissəni yox.\n\nCavab formatı:\n- Əgər mesaj tapşırığın tam başa çatdığını göstərirsə: \"true\"\n- Əks halda: \"false\"\n\nMesaj:\n{{ $json.message }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -112,
+        560
+      ],
+      "id": "a7a299a0-fd7f-4f3e-9c4c-4d55f545f8c9",
+      "name": "Basic LLM Chain2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Create a card": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a card1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a card2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a card3": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a card4": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Create a card",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a card1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a card2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a card3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a card4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a card": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Identify sender type1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify sender type1": {
+      "main": [
+        [
+          {
+            "node": "Append message log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Update a card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append message log": {
+      "main": [
+        [
+          {
+            "node": "Is sender customer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is sender customer?": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get last messages by customer": {
+      "main": [
+        [
+          {
+            "node": "Filter & combine context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter & combine context": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Fix LLM formatting problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix LLM formatting problem": {
+      "main": [
+        [
+          {
+            "node": "meaningful?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "meaningful?": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Get last messages by customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "26c7576d-2cfa-4787-b1b2-5c6888d4e55d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2c8a7cc9e12f504f80d9cbfbed5dc6f6bf9935a5cb8450f885d0cfc96f6d2959"
+  },
+  "id": "y0AD5gdF6XQejIdo",
+  "tags": []
+}
